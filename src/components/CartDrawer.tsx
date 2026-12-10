@@ -6,12 +6,15 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart, resolveCart } from "@/store/cart";
 import { rupiah } from "@/lib/format";
-import { FREE_DELIVERY_MIN } from "@/data/site";
+import { useSite, useStands } from "@/store/catalog";
+import { FoodImage } from "./FoodImage";
 import { QtyStepper } from "./QtyStepper";
 
 export function CartDrawer() {
   const { lines, open, setOpen, setQty, clear } = useCart();
-  const { groups, subtotal, count } = resolveCart(lines);
+  const stands = useStands();
+  const { freeDeliveryMin: FREE_DELIVERY_MIN } = useSite();
+  const { groups, subtotal, count } = resolveCart(lines, stands);
   const progress = Math.min(subtotal / FREE_DELIVERY_MIN, 1);
 
   useEffect(() => {
@@ -134,7 +137,7 @@ export function CartDrawer() {
                                 exit={{ opacity: 0, height: 0 }}
                                 className="flex items-center gap-3 py-3"
                               >
-                                <span className="text-2xl">{line.item.emoji}</span>
+                                <FoodImage src={line.item.image} alt={line.item.name} emoji={line.item.emoji} gradient={line.stand.gradient} className="h-12 w-12 shrink-0 rounded-xl" emojiSize="text-2xl" />
                                 <div className="min-w-0 flex-1">
                                   <p className="truncate text-sm font-semibold">{line.item.name}</p>
                                   <p className="text-sm font-bold text-brand-600">

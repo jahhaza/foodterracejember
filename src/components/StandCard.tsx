@@ -2,10 +2,11 @@
 
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { ArrowUpRight, Clock, Star } from "lucide-react";
-import type { Stand } from "@/data/stands";
-import { priceRange } from "@/data/stands";
+import type { Stand } from "@/data/types";
+import { priceRange } from "@/store/catalog";
+import { FoodImage } from "./FoodImage";
 import { useStandModal } from "@/store/standModal";
-import { shortRupiah, cn } from "@/lib/format";
+import { shortRupiah } from "@/lib/format";
 
 export function StandCard({ stand, index = 0 }: { stand: Stand; index?: number }) {
   const show = useStandModal((s) => s.show);
@@ -39,22 +40,28 @@ export function StandCard({ stand, index = 0 }: { stand: Stand; index?: number }
       className="group relative block w-full overflow-hidden rounded-[2rem] bg-white text-left shadow-sm ring-1 ring-ink-900/5 transition-shadow hover:shadow-2xl"
       aria-label={`Lihat menu ${stand.name}`}
     >
-      <div className={cn("relative h-44 overflow-hidden bg-gradient-to-br", stand.gradient)}>
-        <div className="grain absolute inset-0 opacity-70" />
-        <div className="absolute -right-6 -bottom-10 text-[9rem] opacity-25 blur-[1px] transition duration-700 group-hover:scale-110 group-hover:rotate-12">
+      <div className="relative h-48 overflow-hidden">
+        <FoodImage
+          src={stand.cover}
+          alt={stand.name}
+          emoji={stand.emoji}
+          gradient={stand.gradient}
+          emojiSize="text-7xl"
+          className="absolute inset-0"
+          imgClassName="group-hover:scale-110"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+        <span className="absolute bottom-4 left-4 grid h-14 w-14 place-items-center rounded-2xl bg-white text-3xl shadow-xl transition duration-500 group-hover:-rotate-12 group-hover:scale-110">
           {stand.emoji}
-        </div>
-        <motion.div className="absolute top-1/2 left-6 -translate-y-1/2 text-7xl drop-shadow-xl transition duration-500 group-hover:scale-110 group-hover:-rotate-6">
-          {stand.emoji}
-        </motion.div>
-        <span className="absolute top-4 left-4 rounded-full bg-black/25 px-3 py-1 text-xs font-bold text-white backdrop-blur">
+        </span>
+        <span className="absolute top-4 left-4 rounded-full bg-black/40 px-3 py-1 text-xs font-bold text-white backdrop-blur">
           Kios {stand.code}
         </span>
         <span className="absolute top-4 right-4 flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-ink-900">
           <Star className="h-3 w-3 fill-turmeric-400 text-turmeric-400" /> {stand.rating}
         </span>
-        <span className="absolute right-4 bottom-4 grid h-11 w-11 translate-y-3 place-items-center rounded-full bg-white text-ink-900 opacity-0 shadow-lg transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-          <ArrowUpRight className="h-5 w-5" />
+        <span className="absolute right-4 bottom-4 flex translate-y-3 items-center gap-1 rounded-full bg-brand-500 px-3 py-2 text-xs font-bold text-white opacity-0 shadow-lg transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+          Lihat menu <ArrowUpRight className="h-4 w-4" />
         </span>
       </div>
       <div className="p-5">

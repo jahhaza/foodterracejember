@@ -20,8 +20,7 @@ import { useCart } from "@/store/cart";
 import { useToast } from "@/store/toast";
 import { useHydrated } from "@/lib/useHydrated";
 import { rupiah, cn } from "@/lib/format";
-import { site } from "@/data/site";
-import { findItem } from "@/data/stands";
+import { findItemIn, useSite, useStands } from "@/store/catalog";
 
 const stages = [
   { icon: ClipboardList, title: "Pesanan terkirim", desc: "Pesanan masuk ke WhatsApp admin", at: 0 },
@@ -67,6 +66,8 @@ export function OrderTracker() {
   const setCartOpen = useCart((s) => s.setOpen);
   const push = useToast((s) => s.push);
   const now = useNow();
+  const site = useSite();
+  const stands = useStands();
   const selectedId = params.get("id") ?? orders[0]?.id;
   const isNew = params.get("baru") === "1";
   const order = orders.find((o) => o.id === selectedId);
@@ -92,7 +93,7 @@ export function OrderTracker() {
   const reorder = (o: Order) => {
     let n = 0;
     for (const it of o.items) {
-      if (findItem(it.id)) {
+      if (findItemIn(stands, it.id)) {
         add(it.id, it.qty);
         n++;
       }

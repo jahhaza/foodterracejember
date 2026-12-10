@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { StandExplorer } from "@/components/StandExplorer";
-import { stands, totalMenuCount } from "@/data/stands";
 
 export const metadata: Metadata = {
   title: "Stand & Menu",
@@ -17,7 +16,7 @@ export default function StandPage() {
           Direktori stand
         </p>
         <h1 className="font-display text-5xl leading-none font-extrabold tracking-tight sm:text-6xl">
-          {stands.length} stand, <span className="text-brand-500">{totalMenuCount} menu</span>
+          Stand & <span className="text-brand-500">Menu</span>
         </h1>
         <p className="mt-4 max-w-2xl text-lg text-ink-500">
           Klik stand untuk melihat pricelist makanan & minuman, lalu tambahkan ke keranjang. Kamu bisa

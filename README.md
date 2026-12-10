@@ -1,15 +1,43 @@
 # Food Terrace Mastrip Jember 🍜
 
-Website resmi **Food Terrace Mastrip (Pujasera Mastrip) Jember**: pusat kuliner dengan beragam stand makanan & minuman.
+Website resmi **Food Terrace Mastrip (Pujasera Mastrip) Jember**: company profile + katalog kuliner + pesan antar via WhatsApp + panel admin.
 
 ## ✨ Fitur
-- **Beranda / dashboard**: hero interaktif, status buka/tutup real-time (WIB), kategori, stand pilihan, menu terlaris, denah, info lokasi + Google Maps.
-- **Stand & Menu**: pencarian stand *dan* menu, filter kategori, urutkan (rating/harga), tampilan **Grid** atau **Denah interaktif**.
-- **Pop-up stand**: klik stand mana pun untuk melihat nama stand, daftar makanan/minuman, dan pricelist, lalu langsung tambah ke keranjang.
-- **Halaman detail stand** (`/stand/[slug]`) dengan SEO per stand.
-- **Keranjang multi-stand**: tersimpan otomatis di browser, dikelompokkan per stand, progress bar gratis ongkir.
-- **Delivery order**: checkout 3 langkah (cek pesanan + catatan per item, alamat & zona ongkir, metode bayar). Pesanan dikirim otomatis ke **WhatsApp admin** dalam format rapi.
-- **Pesanan Saya**: riwayat pesanan, struk, estimasi progres, tombol "pesan lagi".
+**Company profile (beranda)**
+- Hero slideshow foto full-screen dengan teks promosi berganti & ticker promo
+- Tentang Kami: cerita, nilai, perjalanan (timeline), angka animasi
+- Promo & Event (carousel, kode promo bisa disalin)
+- Showcase produk per kategori → klik untuk **detail lengkap** (foto besar, deskripsi, catatan, jumlah)
+- Daftar stand, denah interaktif, fasilitas, galeri (lightbox)
+- Alur pesan WhatsApp dengan mockup HP beranimasi
+- **Jam operasional per hari** (hari ini disorot, status buka/tutup real-time WIB) + **Google Maps** & petunjuk arah
+- FAQ, ajakan buka stand untuk UMKM
+
+**Katalog & pemesanan**
+- `/stand`: cari stand/menu, filter kategori, urutkan, tampilan Stand / Produk / Denah
+- `/stand/[slug]`: halaman per stand dengan pricelist
+- Keranjang multi-stand, catatan per item, gratis ongkir otomatis
+- `/delivery`: checkout → **pesan otomatis tersusun jadi template WhatsApp** ke admin (tidak perlu ketik manual)
+- Tombol “Pesan langsung via WA” di setiap produk
+- `/pesanan`: riwayat, struk, estimasi progres, pesan lagi
+
+**Panel admin (`/admin`, PIN bawaan `1234`)**
+- Tambah / edit / hapus **menu, harga, foto** (upload dari HP/laptop, dikompres otomatis), deskripsi lengkap, label Terlaris/Pedas/Habis
+- Kelola stand (foto sampul, kategori, nomor kios, warna)
+- Kelola promo & event
+- Pengaturan: nomor WhatsApp, alamat, Google Maps, jam buka per hari, zona & ongkir, PIN admin
+- Export / import backup JSON, reset data
+
+## ⚠️ Penting tentang panel admin
+Data panel admin disimpan di **browser (localStorage) perangkat admin**. Perubahan langsung terlihat di perangkat itu,
+tetapi **belum otomatis tampil untuk semua pengunjung** karena belum ada database/server.
+Agar perubahan tampil untuk semua orang, ada dua pilihan:
+1. **Cepat:** Admin → Data & Backup → *Unduh backup*, lalu salin isinya ke `src/data/stands.ts` / `src/data/site.ts` dan deploy ulang.
+2. **Permanen (disarankan untuk produksi):** sambungkan store `src/store/catalog.ts` ke database (mis. Supabase / Firebase) dan ganti PIN dengan login yang aman.
+
+## 🖼️ Foto
+Semua foto saat ini adalah **foto dummy dari [Pexels](https://www.pexels.com/license/)** (bebas dipakai). Ganti dengan foto asli lewat panel admin atau di `src/data/images.ts`.
+Nama stand, menu, harga, rating, promo, dan cerita “Tentang Kami” juga masih **contoh**.
 
 ## 🧱 Teknologi
 Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · Framer Motion · Zustand · Lucide Icons
@@ -21,13 +49,5 @@ npm run dev      # http://localhost:3000
 npm run build && npm start
 ```
 
-## ✏️ Mengubah data
-| Yang diubah | File |
-|---|---|
-| Nomor WhatsApp, alamat, jam buka, zona & ongkir, metode bayar | `src/data/site.ts` |
-| Daftar stand, menu, harga, emoji, warna | `src/data/stands.ts` |
-
-> ⚠️ Data stand, menu, harga, dan rating saat ini masih **contoh**. Ganti dengan data tenant asli sebelum dipublikasikan, termasuk nomor WhatsApp admin.
-
 ## 🌐 Deploy
-Cara termudah: import repo ini di [Vercel](https://vercel.com/new), lalu klik Deploy (tanpa konfigurasi tambahan).
+Import repo ini di [Vercel](https://vercel.com/new) lalu klik Deploy.

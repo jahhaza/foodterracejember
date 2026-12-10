@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { stands, priceRange, type Stand } from "@/data/stands";
+import type { Stand } from "@/data/types";
+import { priceRange, useStands } from "@/store/catalog";
 import { useStandModal } from "@/store/standModal";
 import { cn, shortRupiah } from "@/lib/format";
+import { FoodImage } from "./FoodImage";
 
 /**
  * Denah interaktif Food Terrace: deretan kios A (atas) dan B (bawah)
@@ -12,9 +14,10 @@ import { cn, shortRupiah } from "@/lib/format";
  */
 export function FloorPlan({ highlight }: { highlight?: (s: Stand) => boolean }) {
   const show = useStandModal((s) => s.show);
+  const stands = useStands();
   const [hover, setHover] = useState<Stand | null>(null);
   const rowA = stands.filter((s) => s.code.startsWith("A"));
-  const rowB = stands.filter((s) => s.code.startsWith("B"));
+  const rowB = stands.filter((s) => !s.code.startsWith("A"));
 
   const kiosk = (stand: Stand, i: number) => {
     const dim = highlight ? !highlight(stand) : false;
@@ -39,7 +42,8 @@ export function FloorPlan({ highlight }: { highlight?: (s: Stand) => boolean }) 
         )}
         aria-label={`Kios ${stand.code}: ${stand.name}`}
       >
-        <div className="grain absolute inset-0 opacity-60" />
+        <FoodImage src={stand.cover?.replace(/w=\d+/, "w=400")} alt="" emoji="" gradient={stand.gradient} className="absolute inset-0 opacity-70 transition group-hover:opacity-100" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/10" />
         <span className="relative text-3xl drop-shadow-md transition group-hover:scale-125 sm:text-4xl">
           {stand.emoji}
         </span>

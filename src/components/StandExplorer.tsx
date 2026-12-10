@@ -3,14 +3,10 @@
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { LayoutGrid, Map, Search, X } from "lucide-react";
-import {
-  allCategories,
-  categoryEmoji,
-  priceRange,
-  stands,
-  type StandCategory,
-} from "@/data/stands";
+import { LayoutGrid, Map, Search, UtensilsCrossed, X } from "lucide-react";
+import { allCategories, categoryEmoji, type StandCategory } from "@/data/stands";
+import type { Stand } from "@/data/types";
+import { priceRange, useStands } from "@/store/catalog";
 import { cn } from "@/lib/format";
 import { StandCard } from "./StandCard";
 import { FloorPlan } from "./FloorPlan";
@@ -19,6 +15,7 @@ import { MenuItemRow } from "./MenuItemRow";
 type Sort = "rekomendasi" | "rating" | "termurah";
 
 export function StandExplorer() {
+  const stands = useStands();
   const params = useSearchParams();
   const router = useRouter();
   const initialCat = params.get("kategori") as StandCategory | null;
@@ -26,13 +23,13 @@ export function StandExplorer() {
     initialCat && allCategories.includes(initialCat) ? initialCat : null,
   );
   const [q, setQ] = useState("");
-  const [view, setView] = useState<"grid" | "denah">("grid");
+  const [view, setView] = useState<"grid" | "produk" | "denah">(params.get("lihat") === "produk" ? "produk" : "grid");
   const [sort, setSort] = useState<Sort>("rekomendasi");
 
   const query = q.trim().toLowerCase();
 
   const matches = useMemo(() => {
-    return (s: (typeof stands)[number]) => {
+    return (s: Stand) => {
       if (cat && !s.categories.includes(cat)) return false;
       if (!query) return true;
       return (
@@ -48,7 +45,7 @@ export function StandExplorer() {
     if (sort === "rating") return [...list].sort((a, b) => b.rating - a.rating);
     if (sort === "termurah") return [...list].sort((a, b) => priceRange(a).min - priceRange(b).min);
     return list;
-  }, [matches, sort]);
+  }, [matches, sort, stands]);
 
   const menuHits = useMemo(() => {
     if (!query) return [];
@@ -60,7 +57,20 @@ export function StandExplorer() {
           .map((item) => ({ item, stand })),
       )
       .slice(0, 12);
-  }, [query, cat]);
+  }, [query, cat, stands]);
+
+  const allProducts = useMemo(() => {
+    const list = stands
+      .filter((s) => !cat || s.categories.includes(cat))
+      .flatMap((stand) =>
+        stand.menu
+          .filter((m) => !query || m.name.toLowerCase().includes(query) || m.desc.toLowerCase().includes(query))
+          .map((item) => ({ item, stand })),
+      );
+    if (sort === "termurah") return [...list].sort((a, b) => a.item.price - b.item.price);
+    if (sort === "rating") return [...list].sort((a, b) => b.stand.rating - a.stand.rating);
+    return list;
+  }, [stands, cat, query, sort]);
 
   const pickCat = (c: StandCategory | null) => {
     setCat(c);
@@ -105,7 +115,8 @@ export function StandExplorer() {
             <div className="flex rounded-full bg-ink-900/5 p-1">
               {(
                 [
-                  ["grid", LayoutGrid, "Grid"],
+                  ["grid", LayoutGrid, "Stand"],
+                  ["produk", UtensilsCrossed, "Produk"],
                   ["denah", Map, "Denah"],
                 ] as const
               ).map(([v, Icon, label]) => (
@@ -113,7 +124,7 @@ export function StandExplorer() {
                   key={v}
                   onClick={() => setView(v)}
                   className={cn(
-                    "relative flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition-colors",
+                    "relative flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold transition-colors sm:px-4",
                     view === v ? "text-white" : "text-ink-700",
                   )}
                 >
@@ -155,7 +166,7 @@ export function StandExplorer() {
 
       {/* Menu hits */}
       <AnimatePresence>
-        {menuHits.length > 0 && (
+        {menuHits.length > 0 && view !== "produk" && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
@@ -180,7 +191,11 @@ export function StandExplorer() {
       </AnimatePresence>
 
       <p className="mb-5 text-sm font-semibold text-ink-500">
-        Menampilkan <b className="text-ink-900">{filtered.length}</b> dari {stands.length} stand
+        {view === "produk" ? (
+          <>Menampilkan <b className="text-ink-900">{allProducts.length}</b> produk</>
+        ) : (
+          <>Menampilkan <b className="text-ink-900">{filtered.length}</b> dari {stands.length} stand</>
+        )}
       </p>
 
       <AnimatePresence mode="wait">
@@ -192,6 +207,22 @@ export function StandExplorer() {
             exit={{ opacity: 0, y: -20 }}
           >
             <FloorPlan highlight={matches} />
+          </motion.div>
+        ) : view === "produk" ? (
+          <motion.div
+            key="produk"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4"
+          >
+            <AnimatePresence mode="popLayout">
+              {allProducts.map(({ item, stand }) => (
+                <motion.div key={item.id} layout initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}>
+                  <MenuItemRow item={item} stand={stand} variant="card" />
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </motion.div>
         ) : filtered.length === 0 ? (
           <motion.div

@@ -1,7 +1,8 @@
 "use client";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { findItem } from "@/data/stands";
+import type { Stand } from "@/data/types";
+import { findItemIn } from "./catalog";
 
 export type CartLine = { id: string; qty: number; note?: string };
 
@@ -55,10 +56,10 @@ export const useCart = create<CartState>()(
 );
 
 /** Baris keranjang lengkap dengan data menu & stand, dikelompokkan per stand. */
-export function resolveCart(lines: CartLine[]) {
+export function resolveCart(lines: CartLine[], stands: Stand[]) {
   const resolved = lines
     .map((l) => {
-      const found = findItem(l.id);
+      const found = findItemIn(stands, l.id);
       return found ? { ...l, ...found } : null;
     })
     .filter((x): x is NonNullable<typeof x> => x !== null);

@@ -1,79 +1,77 @@
 /**
- * Data stand & menu Food Terrace Mastrip.
- * CATATAN: nama stand, menu, dan harga di bawah adalah data contoh.
- * Ganti sesuai data tenant asli. Struktur datanya sudah siap dipakai seluruh website.
+ * Data AWAL (seed) stand & menu Food Terrace Mastrip.
+ * CATATAN: semua nama stand, menu, harga, rating & foto masih DUMMY.
+ * Data ini bisa diubah langsung dari panel admin (/admin) tanpa coding.
  */
+import type { MenuItem, Stand } from "./types";
+import { img } from "./images";
 
-export type MenuType = "makanan" | "minuman";
+export type { MenuItem, Stand, MenuType } from "./types";
 
-export type MenuItem = {
-  id: string;
-  name: string;
-  desc: string;
-  price: number;
-  type: MenuType;
-  emoji: string;
-  popular?: boolean;
-  spicy?: boolean;
-  soldOut?: boolean;
+export const allCategories = [
+  "Nusantara",
+  "Seafood",
+  "Mie & Bakso",
+  "Ayam & Bebek",
+  "Jajanan",
+  "Dessert",
+  "Minuman",
+  "Kopi",
+] as const;
+export type StandCategory = (typeof allCategories)[number];
+
+export const categoryEmoji: Record<string, string> = {
+  Nusantara: "🍛",
+  Seafood: "🦐",
+  "Mie & Bakso": "🍜",
+  "Ayam & Bebek": "🍗",
+  Jajanan: "🧆",
+  Dessert: "🍰",
+  Minuman: "🥤",
+  Kopi: "☕",
 };
 
-export type StandCategory =
-  | "Nusantara"
-  | "Seafood"
-  | "Mie & Bakso"
-  | "Ayam & Bebek"
-  | "Minuman"
-  | "Kopi"
-  | "Jajanan"
-  | "Dessert";
+export const gradientPresets = [
+  "from-sky-500 via-cyan-500 to-teal-400",
+  "from-amber-400 via-orange-400 to-rose-400",
+  "from-red-500 via-orange-500 to-amber-400",
+  "from-lime-500 via-green-500 to-emerald-500",
+  "from-stone-700 via-amber-800 to-orange-700",
+  "from-yellow-500 via-amber-500 to-orange-500",
+  "from-orange-600 via-red-600 to-rose-700",
+  "from-pink-500 via-fuchsia-500 to-orange-400",
+  "from-violet-500 via-purple-500 to-pink-500",
+  "from-rose-400 via-pink-400 to-amber-300",
+];
 
-export type Stand = {
-  slug: string;
-  code: string; // nomor kios di denah, mis. "A1"
-  name: string;
-  tagline: string;
-  description: string;
-  categories: StandCategory[];
-  emoji: string;
-  /** Kelas gradient Tailwind untuk kartu & header stand */
-  gradient: string;
-  accent: string;
-  rating: number;
-  reviews: number;
-  prepTime: string;
-  menu: MenuItem[];
-};
+const m = (stand: string, idx: number, item: Omit<MenuItem, "id">): MenuItem => ({
+  id: `${stand}-${idx}`,
+  ...item,
+});
 
-const m = (
-  stand: string,
-  idx: number,
-  item: Omit<MenuItem, "id">,
-): MenuItem => ({ id: `${stand}-${idx}`, ...item });
-
-export const stands: Stand[] = [
+export const seedStands: Stand[] = [
   {
     slug: "seafood-bahari",
     code: "A1",
     name: "Seafood Bahari",
     tagline: "Hasil laut segar, bumbu pesisir selatan",
     description:
-      "Kerang, cumi, udang, dan ikan bakar dengan pilihan saus padang, asam manis, atau bumbu bakar khas pesisir Puger.",
+      "Kerang, cumi, udang, dan ikan bakar dengan pilihan saus padang, asam manis, atau bumbu bakar khas pesisir Puger. Bahan laut didatangkan segar setiap pagi.",
     categories: ["Seafood", "Nusantara"],
     emoji: "🦐",
-    gradient: "from-sky-500 via-cyan-500 to-teal-400",
-    accent: "#0891b2",
+    gradient: gradientPresets[0],
+    cover: img("seafoodChili", 1200),
     rating: 4.8,
     reviews: 412,
     prepTime: "15–20 mnt",
     menu: [
-      m("seafood-bahari", 1, { name: "Udang Saus Padang", desc: "Udang segar, saus padang pedas manis", price: 38000, type: "makanan", emoji: "🦐", popular: true, spicy: true }),
-      m("seafood-bahari", 2, { name: "Cumi Goreng Tepung", desc: "Cumi krispi, saus tartar & sambal", price: 32000, type: "makanan", emoji: "🦑" }),
-      m("seafood-bahari", 3, { name: "Kerang Hijau Rebus", desc: "Setengah kilo, sambal kecap", price: 25000, type: "makanan", emoji: "🐚" }),
-      m("seafood-bahari", 4, { name: "Ikan Kakap Bakar", desc: "Kakap utuh, bumbu bakar kecap", price: 55000, type: "makanan", emoji: "🐟", popular: true }),
-      m("seafood-bahari", 5, { name: "Kepiting Asam Manis", desc: "1 ekor kepiting, saus asam manis", price: 65000, type: "makanan", emoji: "🦀" }),
-      m("seafood-bahari", 6, { name: "Nasi Putih", desc: "Nasi pulen hangat", price: 5000, type: "makanan", emoji: "🍚" }),
-      m("seafood-bahari", 7, { name: "Es Jeruk Peras", desc: "Jeruk peras segar", price: 8000, type: "minuman", emoji: "🍊" }),
+      m("seafood-bahari", 1, { name: "Udang Saus Padang", desc: "Udang segar, saus padang pedas manis", longDesc: "Udang ukuran sedang dimasak dengan saus padang racikan sendiri: cabai merah, bawang, tomat, dan sedikit jahe. Rasanya pedas, manis, dan gurih, paling nikmat disantap dengan nasi hangat.", price: 38000, type: "makanan", emoji: "🦐", image: img("shrimpSpicy"), popular: true, spicy: true }),
+      m("seafood-bahari", 2, { name: "Cumi Goreng Tepung", desc: "Cumi krispi, saus tartar & sambal", longDesc: "Cumi segar dibalut tepung bumbu lalu digoreng hingga renyah di luar dan lembut di dalam. Disajikan dengan saus tartar dan sambal bawang.", price: 32000, type: "makanan", emoji: "🦑", image: img("seafoodGrill") }),
+      m("seafood-bahari", 3, { name: "Kerang Saus Tiram", desc: "Setengah kilo kerang, saus tiram", longDesc: "Kerang hijau ditumis dengan saus tiram, bawang bombay, dan daun bawang. Porsi pas untuk berdua.", price: 25000, type: "makanan", emoji: "🐚", image: img("curryPan") }),
+      m("seafood-bahari", 4, { name: "Ikan Kakap Bakar", desc: "Kakap utuh, bumbu bakar kecap", longDesc: "Kakap merah utuh (±500 gr) dibakar di atas arang dengan olesan bumbu kecap manis, bawang putih, dan jeruk nipis. Disajikan dengan sambal dabu-dabu dan lalapan.", price: 55000, type: "makanan", emoji: "🐟", image: img("fishGrill"), popular: true }),
+      m("seafood-bahari", 5, { name: "Udang Bakar Madu", desc: "Udang jumbo, olesan madu", longDesc: "Udang jumbo dibakar dengan olesan madu dan mentega. Manis gurih, wangi arang.", price: 45000, type: "makanan", emoji: "🍤", image: img("shrimpIce") }),
+      m("seafood-bahari", 6, { name: "Nasi Putih", desc: "Nasi pulen hangat", price: 5000, type: "makanan", emoji: "🍚", image: img("nasiSayur") }),
+      m("seafood-bahari", 7, { name: "Es Jeruk Peras", desc: "Jeruk peras segar", longDesc: "Jeruk lokal diperas langsung saat dipesan, tanpa sirup.", price: 8000, type: "minuman", emoji: "🍊", image: img("mangoSmoothie") }),
     ],
   },
   {
@@ -82,21 +80,21 @@ export const stands: Stand[] = [
     name: "Dapur Tape Jember",
     tagline: "Olahan tape & suwar-suwir khas Jember",
     description:
-      "Jajanan legendaris khas Jember: prol tape, suwar-suwir, pia tape, sampai es tape yang menyegarkan.",
+      "Jajanan legendaris khas Jember: prol tape, suwar-suwir, pia tape, sampai es tape yang menyegarkan. Cocok juga dibawa pulang sebagai oleh-oleh.",
     categories: ["Jajanan", "Dessert"],
     emoji: "🍠",
-    gradient: "from-amber-400 via-orange-400 to-rose-400",
-    accent: "#ea580c",
+    gradient: gradientPresets[1],
+    cover: img("streetTegal", 1200),
     rating: 4.7,
     reviews: 289,
     prepTime: "5–10 mnt",
     menu: [
-      m("dapur-tape-jember", 1, { name: "Prol Tape Keju", desc: "Prol tape lembut, topping keju", price: 15000, type: "makanan", emoji: "🧀", popular: true }),
-      m("dapur-tape-jember", 2, { name: "Pia Tape (isi 5)", desc: "Pia renyah isi tape manis", price: 12000, type: "makanan", emoji: "🥮" }),
-      m("dapur-tape-jember", 3, { name: "Suwar-Suwir Mix", desc: "Aneka rasa, 250 gram", price: 18000, type: "makanan", emoji: "🍬" }),
-      m("dapur-tape-jember", 4, { name: "Tape Goreng Crispy", desc: "Tape goreng, gula aren", price: 10000, type: "makanan", emoji: "🍠" }),
-      m("dapur-tape-jember", 5, { name: "Es Tape Ketan Hitam", desc: "Tape ketan, santan, es serut", price: 12000, type: "minuman", emoji: "🍧", popular: true }),
-      m("dapur-tape-jember", 6, { name: "Es Dawet Tape", desc: "Dawet hijau, tape, gula merah", price: 10000, type: "minuman", emoji: "🥤" }),
+      m("dapur-tape-jember", 1, { name: "Prol Tape Keju", desc: "Prol tape lembut, topping keju", longDesc: "Ikon kuliner Jember. Prol tape dipanggang dari tape singkong pilihan, telur, dan mentega, lalu ditabur keju parut melimpah. Teksturnya lembut, legit, dan wangi tape.", price: 15000, type: "makanan", emoji: "🧀", image: img("pancakeSugar"), popular: true }),
+      m("dapur-tape-jember", 2, { name: "Pia Tape (isi 5)", desc: "Pia renyah isi tape manis", longDesc: "Kulit pia berlapis yang renyah dengan isian tape manis legit. Satu kotak isi 5.", price: 12000, type: "makanan", emoji: "🥮", image: img("pancakeStack") }),
+      m("dapur-tape-jember", 3, { name: "Suwar-Suwir Mix", desc: "Aneka rasa, 250 gram", longDesc: "Permen tape khas Jember dalam berbagai rasa: original, cokelat, nangka, dan stroberi.", price: 18000, type: "makanan", emoji: "🍬", image: img("snackMarket") }),
+      m("dapur-tape-jember", 4, { name: "Tape Goreng Crispy", desc: "Tape goreng, gula aren", longDesc: "Tape singkong dibalut tepung renyah, disiram saus gula aren hangat.", price: 10000, type: "makanan", emoji: "🍠", image: img("tofuBamboo") }),
+      m("dapur-tape-jember", 5, { name: "Es Tape Ketan Hitam", desc: "Tape ketan, santan, es serut", longDesc: "Tape ketan hitam, santan gurih, susu kental manis, dan es serut. Segar sekali di siang hari.", price: 12000, type: "minuman", emoji: "🍧", image: img("mangoIce"), popular: true }),
+      m("dapur-tape-jember", 6, { name: "Es Dawet Tape", desc: "Dawet hijau, tape, gula merah", longDesc: "Cendol pandan, tape singkong, santan, dan gula merah cair.", price: 10000, type: "minuman", emoji: "🥤", image: img("dessertBowl") }),
     ],
   },
   {
@@ -105,22 +103,21 @@ export const stands: Stand[] = [
     name: "Bakso Mas Tripp",
     tagline: "Bakso urat jumbo & mie ayam kampung",
     description:
-      "Bakso urat sapi buatan sendiri, kuah kaldu bening yang gurih, dan mie ayam dengan topping ayam kecap melimpah.",
+      "Bakso urat sapi buatan sendiri, kuah kaldu tulang yang direbus 8 jam, dan mie ayam dengan topping ayam kecap melimpah.",
     categories: ["Mie & Bakso"],
     emoji: "🍜",
-    gradient: "from-red-500 via-orange-500 to-amber-400",
-    accent: "#dc2626",
+    gradient: gradientPresets[2],
+    cover: img("bakso", 1200),
     rating: 4.9,
     reviews: 640,
     prepTime: "8–12 mnt",
     menu: [
-      m("bakso-mas-tripp", 1, { name: "Bakso Urat Jumbo", desc: "1 bakso jumbo + 4 bakso kecil", price: 22000, type: "makanan", emoji: "🍲", popular: true }),
-      m("bakso-mas-tripp", 2, { name: "Bakso Mercon", desc: "Isi cabai rawit, super pedas", price: 24000, type: "makanan", emoji: "🌶️", spicy: true, popular: true }),
-      m("bakso-mas-tripp", 3, { name: "Mie Ayam Komplit", desc: "Mie, ayam kecap, pangsit, bakso", price: 20000, type: "makanan", emoji: "🍜" }),
-      m("bakso-mas-tripp", 4, { name: "Mie Ayam Ceker", desc: "Mie ayam + ceker empuk", price: 18000, type: "makanan", emoji: "🍗" }),
-      m("bakso-mas-tripp", 5, { name: "Bakso Goreng (5 pcs)", desc: "Renyah luar, lembut dalam", price: 15000, type: "makanan", emoji: "🧆" }),
-      m("bakso-mas-tripp", 6, { name: "Es Teh Manis", desc: "Teh tubruk, gula asli", price: 5000, type: "minuman", emoji: "🧋" }),
-      m("bakso-mas-tripp", 7, { name: "Es Jeruk", desc: "Jeruk peras segar", price: 7000, type: "minuman", emoji: "🍊" }),
+      m("bakso-mas-tripp", 1, { name: "Bakso Urat Jumbo", desc: "1 bakso jumbo + 4 bakso kecil", longDesc: "Bakso urat sapi seukuran kepalan tangan dengan isian daging cincang, ditemani 4 bakso halus, tahu, dan mie. Kuah kaldu sapi bening yang gurih dengan taburan bawang goreng.", price: 22000, type: "makanan", emoji: "🍲", image: img("bakso"), popular: true }),
+      m("bakso-mas-tripp", 2, { name: "Bakso Mercon", desc: "Isi cabai rawit, super pedas", longDesc: "Bakso berisi sambal rawit yang meledak di mulut. Bukan untuk yang lemah hati!", price: 24000, type: "makanan", emoji: "🌶️", image: img("noodleBowl"), spicy: true, popular: true }),
+      m("bakso-mas-tripp", 3, { name: "Mie Ayam Komplit", desc: "Mie, ayam kecap, pangsit, bakso", longDesc: "Mie kuning buatan sendiri dengan topping ayam kecap, pangsit goreng, bakso, dan sawi. Kuah disajikan terpisah.", price: 20000, type: "makanan", emoji: "🍜", image: img("mieAyam") }),
+      m("bakso-mas-tripp", 4, { name: "Mie Ayam Ceker", desc: "Mie ayam + ceker empuk", longDesc: "Mie ayam dengan tambahan ceker yang dimasak lama sampai empuk dan bumbunya meresap.", price: 18000, type: "makanan", emoji: "🍗", image: img("mieGoreng") }),
+      m("bakso-mas-tripp", 5, { name: "Bakso Goreng (5 pcs)", desc: "Renyah luar, lembut dalam", price: 15000, type: "makanan", emoji: "🧆", image: img("tofuSambal") }),
+      m("bakso-mas-tripp", 6, { name: "Es Teh Manis", desc: "Teh tubruk, gula asli", price: 5000, type: "minuman", emoji: "🧋", image: img("coffeeGlass") }),
     ],
   },
   {
@@ -129,21 +126,21 @@ export const stands: Stand[] = [
     name: "Geprek Sambel Ijo",
     tagline: "Ayam geprek level 1–10, nasi bebas nambah",
     description:
-      "Ayam crispy digeprek dengan sambal bawang atau sambal ijo. Pilih level pedasmu dari 1 sampai 10.",
+      "Ayam crispy digeprek dengan sambal bawang atau sambal ijo. Pilih level pedasmu dari 1 sampai 10. Nasi bebas nambah untuk makan di tempat!",
     categories: ["Ayam & Bebek"],
     emoji: "🍗",
-    gradient: "from-lime-500 via-green-500 to-emerald-500",
-    accent: "#16a34a",
+    gradient: gradientPresets[3],
+    cover: img("geprek1", 1200),
     rating: 4.6,
     reviews: 518,
     prepTime: "10–15 mnt",
     menu: [
-      m("ayam-geprek-sambel-ijo", 1, { name: "Geprek Sambel Ijo", desc: "Ayam crispy + nasi + sambal ijo", price: 18000, type: "makanan", emoji: "🍗", popular: true, spicy: true }),
-      m("ayam-geprek-sambel-ijo", 2, { name: "Geprek Keju Mozarella", desc: "Geprek + lelehan mozarella", price: 25000, type: "makanan", emoji: "🧀", spicy: true }),
-      m("ayam-geprek-sambel-ijo", 3, { name: "Bebek Goreng Madura", desc: "Bebek empuk, sambal pencit", price: 32000, type: "makanan", emoji: "🦆", popular: true }),
-      m("ayam-geprek-sambel-ijo", 4, { name: "Ayam Bakar Madu", desc: "Paha ayam bakar madu + lalapan", price: 22000, type: "makanan", emoji: "🍯" }),
-      m("ayam-geprek-sambel-ijo", 5, { name: "Tahu Tempe Penyet", desc: "Tahu, tempe, sambal terasi", price: 12000, type: "makanan", emoji: "🟫" }),
-      m("ayam-geprek-sambel-ijo", 6, { name: "Es Teh Jumbo", desc: "Ukuran 1 liter", price: 7000, type: "minuman", emoji: "🧊" }),
+      m("ayam-geprek-sambel-ijo", 1, { name: "Geprek Sambel Ijo", desc: "Ayam crispy + nasi + sambal ijo", longDesc: "Dada atau paha ayam crispy yang digeprek bersama sambal cabai hijau dan bawang. Lengkap dengan nasi, tempe, dan lalapan. Tulis level pedas (1–10) di catatan pesanan.", price: 18000, type: "makanan", emoji: "🍗", image: img("geprek2"), popular: true, spicy: true }),
+      m("ayam-geprek-sambel-ijo", 2, { name: "Geprek Keju Mozarella", desc: "Geprek + lelehan mozarella", longDesc: "Ayam geprek favorit, ditutup keju mozarella yang dilelehkan dengan torch. Gurih, pedas, dan stretchy.", price: 25000, type: "makanan", emoji: "🧀", image: img("geprek1"), spicy: true }),
+      m("ayam-geprek-sambel-ijo", 3, { name: "Geprek + Mie Goreng", desc: "Combo ayam geprek & mie", longDesc: "Paket kenyang: ayam geprek, mie goreng pedas, nasi, dan lalapan segar.", price: 24000, type: "makanan", emoji: "🍝", image: img("geprekMie"), popular: true }),
+      m("ayam-geprek-sambel-ijo", 4, { name: "Ayam Bakar Madu", desc: "Paha ayam bakar madu + lalapan", longDesc: "Paha ayam dimarinasi bumbu kuning, lalu dibakar dengan olesan madu sampai karamelisasi.", price: 22000, type: "makanan", emoji: "🍯", image: img("indoSpread") }),
+      m("ayam-geprek-sambel-ijo", 5, { name: "Tahu Tempe Penyet", desc: "Tahu, tempe, sambal terasi", price: 12000, type: "makanan", emoji: "🟫", image: img("tofuSambal") }),
+      m("ayam-geprek-sambel-ijo", 6, { name: "Es Teh Jumbo", desc: "Ukuran 1 liter", price: 7000, type: "minuman", emoji: "🧊", image: img("coffeeGlass") }),
     ],
   },
   {
@@ -152,22 +149,22 @@ export const stands: Stand[] = [
     name: "Kopi Teras",
     tagline: "Kopi robusta & arabika dari lereng Argopuro",
     description:
-      "Kedai kopi dengan biji lokal Jember dan Bondowoso. Dari espresso sampai es kopi susu gula aren kekinian.",
+      "Kedai kopi dengan biji lokal Jember dan Bondowoso. Dari espresso sampai es kopi susu gula aren kekinian. Teman nongkrong sampai malam.",
     categories: ["Kopi", "Minuman"],
     emoji: "☕",
-    gradient: "from-stone-700 via-amber-800 to-orange-700",
-    accent: "#92400e",
+    gradient: gradientPresets[4],
+    cover: img("icedCoffee2", 1200),
     rating: 4.8,
     reviews: 377,
     prepTime: "5–8 mnt",
     menu: [
-      m("kopi-teras", 1, { name: "Es Kopi Susu Aren", desc: "Espresso, susu segar, gula aren", price: 18000, type: "minuman", emoji: "🥛", popular: true }),
-      m("kopi-teras", 2, { name: "Kopi Tubruk Jember", desc: "Robusta lokal, disajikan panas", price: 10000, type: "minuman", emoji: "☕" }),
-      m("kopi-teras", 3, { name: "V60 Arabika Argopuro", desc: "Manual brew, fruity & clean", price: 22000, type: "minuman", emoji: "🫖" }),
-      m("kopi-teras", 4, { name: "Caramel Latte", desc: "Latte dengan saus karamel", price: 23000, type: "minuman", emoji: "🍮" }),
-      m("kopi-teras", 5, { name: "Matcha Latte", desc: "Matcha premium, susu segar", price: 22000, type: "minuman", emoji: "🍵", popular: true }),
-      m("kopi-teras", 6, { name: "Roti Bakar Cokelat Keju", desc: "Roti tebal, meses & keju", price: 16000, type: "makanan", emoji: "🍞" }),
-      m("kopi-teras", 7, { name: "Kentang Goreng", desc: "French fries, saus sambal & mayo", price: 15000, type: "makanan", emoji: "🍟" }),
+      m("kopi-teras", 1, { name: "Es Kopi Susu Aren", desc: "Espresso, susu segar, gula aren", longDesc: "Double shot espresso robusta-arabika Jember, susu segar, dan gula aren cair asli. Signature drink Kopi Teras.", price: 18000, type: "minuman", emoji: "🥛", image: img("icedLatte"), popular: true }),
+      m("kopi-teras", 2, { name: "Kopi Tubruk Jember", desc: "Robusta lokal, disajikan panas", longDesc: "Kopi robusta Jember diseduh tubruk dengan air mendidih. Pahit, tebal, dan nendang.", price: 10000, type: "minuman", emoji: "☕", image: img("coffeeGlass") }),
+      m("kopi-teras", 3, { name: "Kopi Susu Klasik", desc: "Kopi, susu kental manis", longDesc: "Kopi susu ala warung dengan susu kental manis, disajikan di gelas kaca.", price: 15000, type: "minuman", emoji: "🫖", image: img("coffeeWine") }),
+      m("kopi-teras", 4, { name: "Caramel Latte", desc: "Latte dengan saus karamel", price: 23000, type: "minuman", emoji: "🍮", image: img("latteCream") }),
+      m("kopi-teras", 5, { name: "Matcha Latte", desc: "Matcha premium, susu segar", longDesc: "Matcha grade premium dikocok dengan whisk bambu, dituang ke atas susu segar dingin.", price: 22000, type: "minuman", emoji: "🍵", image: img("matcha"), popular: true }),
+      m("kopi-teras", 6, { name: "Roti Bakar Keju", desc: "Roti tebal, keju leleh", longDesc: "Roti tebal dipanggang dengan mentega, isi keju leleh. Bisa request isi cokelat.", price: 16000, type: "makanan", emoji: "🍞", image: img("toastCheese") }),
+      m("kopi-teras", 7, { name: "Kentang Goreng", desc: "French fries, saus sambal & mayo", price: 15000, type: "makanan", emoji: "🍟", image: img("fries") }),
     ],
   },
   {
@@ -176,21 +173,21 @@ export const stands: Stand[] = [
     name: "Pecel & Rawon Mbok Sri",
     tagline: "Masakan rumahan Jawa Timuran",
     description:
-      "Nasi pecel sayur lengkap dengan rempeyek, rawon daging kuah hitam pekat, dan soto ayam kampung.",
+      "Nasi pecel sayur lengkap dengan rempeyek, rawon daging kuah hitam pekat, dan soto ayam kampung. Resep turun-temurun sejak 1998.",
     categories: ["Nusantara"],
     emoji: "🍛",
-    gradient: "from-yellow-500 via-amber-500 to-orange-500",
-    accent: "#d97706",
+    gradient: gradientPresets[5],
+    cover: img("nasiPadang", 1200),
     rating: 4.7,
     reviews: 455,
     prepTime: "5–10 mnt",
     menu: [
-      m("nasi-pecel-mbok-sri", 1, { name: "Nasi Pecel Komplit", desc: "Sayur, sambal kacang, rempeyek, telur", price: 15000, type: "makanan", emoji: "🥗", popular: true }),
-      m("nasi-pecel-mbok-sri", 2, { name: "Rawon Daging", desc: "Kuah kluwek, daging sapi, telur asin", price: 25000, type: "makanan", emoji: "🍲", popular: true }),
-      m("nasi-pecel-mbok-sri", 3, { name: "Soto Ayam Kampung", desc: "Kuah kuning, koya gurih", price: 18000, type: "makanan", emoji: "🍜" }),
-      m("nasi-pecel-mbok-sri", 4, { name: "Nasi Campur Jawa", desc: "Nasi, sayur, empal, perkedel", price: 22000, type: "makanan", emoji: "🍛" }),
-      m("nasi-pecel-mbok-sri", 5, { name: "Rujak Cingur", desc: "Petis, cingur, sayur & buah", price: 20000, type: "makanan", emoji: "🥒", spicy: true }),
-      m("nasi-pecel-mbok-sri", 6, { name: "Wedang Jahe", desc: "Jahe bakar, gula aren", price: 8000, type: "minuman", emoji: "🫚" }),
+      m("nasi-pecel-mbok-sri", 1, { name: "Nasi Pecel Komplit", desc: "Sayur, sambal kacang, rempeyek, telur", longDesc: "Nasi hangat, sayuran rebus (kangkung, kacang panjang, tauge), siraman sambal kacang pedas manis, rempeyek kacang, dan telur ceplok.", price: 15000, type: "makanan", emoji: "🥗", image: img("nasiSayur"), popular: true }),
+      m("nasi-pecel-mbok-sri", 2, { name: "Nasi Campur Jawa", desc: "Nasi, sayur, empal, perkedel", longDesc: "Sepiring lengkap: empal daging, perkedel, sambal goreng kentang, sayur, dan kerupuk.", price: 22000, type: "makanan", emoji: "🍛", image: img("nasiPadang"), popular: true }),
+      m("nasi-pecel-mbok-sri", 3, { name: "Soto Ayam Kampung", desc: "Kuah kuning, koya gurih", longDesc: "Ayam kampung suwir, kuah kuning rempah, soun, telur, dan taburan koya yang gurih.", price: 18000, type: "makanan", emoji: "🍜", image: img("noodleSoup") }),
+      m("nasi-pecel-mbok-sri", 4, { name: "Nasi Goreng Jawa + Sate", desc: "Nasi goreng, 2 tusuk sate", longDesc: "Nasi goreng bumbu Jawa dengan telur mata sapi, acar, kerupuk, dan dua tusuk sate ayam.", price: 23000, type: "makanan", emoji: "🍳", image: img("nasiGorengSate") }),
+      m("nasi-pecel-mbok-sri", 5, { name: "Rujak Cingur", desc: "Petis, cingur, sayur & buah", price: 20000, type: "makanan", emoji: "🥒", image: img("greenRiceShrimp"), spicy: true }),
+      m("nasi-pecel-mbok-sri", 6, { name: "Wedang Jahe", desc: "Jahe bakar, gula aren", price: 8000, type: "minuman", emoji: "🫚", image: img("latteCream") }),
     ],
   },
   {
@@ -202,18 +199,18 @@ export const stands: Stand[] = [
       "Sate dibakar di atas arang batok kelapa, bumbu kacang kental, lontong, dan gule kambing hangat.",
     categories: ["Nusantara", "Ayam & Bebek"],
     emoji: "🍢",
-    gradient: "from-orange-600 via-red-600 to-rose-700",
-    accent: "#b91c1c",
+    gradient: gradientPresets[6],
+    cover: img("sateSkewer", 1200),
     rating: 4.8,
     reviews: 503,
     prepTime: "12–18 mnt",
     menu: [
-      m("sate-cak-man", 1, { name: "Sate Ayam (10 tusuk)", desc: "Bumbu kacang + lontong", price: 25000, type: "makanan", emoji: "🍢", popular: true }),
-      m("sate-cak-man", 2, { name: "Sate Kambing (10 tusuk)", desc: "Bumbu kecap, irisan bawang & cabai", price: 40000, type: "makanan", emoji: "🐐" }),
-      m("sate-cak-man", 3, { name: "Gule Kambing", desc: "Kuah santan rempah", price: 30000, type: "makanan", emoji: "🍲" }),
-      m("sate-cak-man", 4, { name: "Tongseng Kambing", desc: "Manis pedas, kol segar", price: 32000, type: "makanan", emoji: "🥘", spicy: true }),
-      m("sate-cak-man", 5, { name: "Lontong", desc: "Per porsi", price: 4000, type: "makanan", emoji: "🍙" }),
-      m("sate-cak-man", 6, { name: "Es Teh Manis", desc: "Segar dan manis pas", price: 5000, type: "minuman", emoji: "🧋" }),
+      m("sate-cak-man", 1, { name: "Sate Ayam (10 tusuk)", desc: "Bumbu kacang + lontong", longDesc: "Daging paha ayam dibakar di atas arang batok kelapa, disiram bumbu kacang kental dan kecap. Lengkap dengan lontong dan irisan bawang merah.", price: 25000, type: "makanan", emoji: "🍢", image: img("sateIcedTea"), popular: true }),
+      m("sate-cak-man", 2, { name: "Sate Kambing (10 tusuk)", desc: "Bumbu kecap, irisan bawang & cabai", longDesc: "Daging kambing muda tanpa prengus, dibakar medium. Disajikan dengan kecap, bawang merah, tomat, dan cabai rawit.", price: 40000, type: "makanan", emoji: "🐐", image: img("sateSkewer") }),
+      m("sate-cak-man", 3, { name: "Gule Kambing", desc: "Kuah santan rempah", price: 30000, type: "makanan", emoji: "🍲", image: img("curryPan") }),
+      m("sate-cak-man", 4, { name: "Tongseng Kambing", desc: "Manis pedas, kol segar", price: 32000, type: "makanan", emoji: "🥘", image: img("indoSpread"), spicy: true }),
+      m("sate-cak-man", 5, { name: "Lontong", desc: "Per porsi", price: 4000, type: "makanan", emoji: "🍙", image: img("nasiSayur") }),
+      m("sate-cak-man", 6, { name: "Es Teh Manis", desc: "Segar dan manis pas", price: 5000, type: "minuman", emoji: "🧋", image: img("coffeeGlass") }),
     ],
   },
   {
@@ -225,18 +222,18 @@ export const stands: Stand[] = [
       "Jus buah tanpa pengawet, smoothie, es campur, dan es teler. Penyegar wajib setelah makan pedas.",
     categories: ["Minuman", "Dessert"],
     emoji: "🥭",
-    gradient: "from-pink-500 via-fuchsia-500 to-orange-400",
-    accent: "#db2777",
+    gradient: gradientPresets[7],
+    cover: img("mangoShake", 1200),
     rating: 4.6,
     reviews: 268,
     prepTime: "5 mnt",
     menu: [
-      m("segar-sari-juice", 1, { name: "Jus Alpukat", desc: "Alpukat mentega, susu cokelat", price: 15000, type: "minuman", emoji: "🥑", popular: true }),
-      m("segar-sari-juice", 2, { name: "Jus Mangga", desc: "Mangga manalagi", price: 13000, type: "minuman", emoji: "🥭" }),
-      m("segar-sari-juice", 3, { name: "Jus Buah Naga", desc: "Buah naga merah, tanpa gula", price: 13000, type: "minuman", emoji: "🐉" }),
-      m("segar-sari-juice", 4, { name: "Es Teler Sultan", desc: "Alpukat, nangka, kelapa muda, susu", price: 18000, type: "minuman", emoji: "🍨", popular: true }),
-      m("segar-sari-juice", 5, { name: "Es Campur", desc: "Cincau, kolang-kaling, sirup", price: 13000, type: "minuman", emoji: "🍧" }),
-      m("segar-sari-juice", 6, { name: "Salad Buah", desc: "Buah segar, yogurt & keju", price: 17000, type: "makanan", emoji: "🍓" }),
+      m("segar-sari-juice", 1, { name: "Jus Mangga Susu", desc: "Mangga manalagi + susu", longDesc: "Mangga manalagi matang diblender dengan susu segar dan sedikit es. Kental dan manis alami.", price: 15000, type: "minuman", emoji: "🥭", image: img("mangoShake"), popular: true }),
+      m("segar-sari-juice", 2, { name: "Mango Smoothie", desc: "Mangga, yogurt, madu", price: 17000, type: "minuman", emoji: "🥤", image: img("mangoSmoothie") }),
+      m("segar-sari-juice", 3, { name: "Lemonade Segar", desc: "Lemon peras, soda, mint", price: 13000, type: "minuman", emoji: "🍋", image: img("lemonJar") }),
+      m("segar-sari-juice", 4, { name: "Es Teler Sultan", desc: "Alpukat, nangka, kelapa muda, susu", longDesc: "Alpukat mentega, nangka, kelapa muda, cincau, susu kental manis, dan es serut. Porsi besar!", price: 18000, type: "minuman", emoji: "🍨", image: img("dessertBowl"), popular: true }),
+      m("segar-sari-juice", 5, { name: "Es Campur Mangga", desc: "Es serut, mangga, jelly", price: 13000, type: "minuman", emoji: "🍧", image: img("mangoIce") }),
+      m("segar-sari-juice", 6, { name: "Es Krim Cokelat", desc: "Es krim, saus cokelat, cookies", price: 17000, type: "makanan", emoji: "🍫", image: img("iceCreamChoco") }),
     ],
   },
   {
@@ -245,93 +242,43 @@ export const stands: Stand[] = [
     name: "Pentol Corner",
     tagline: "Pentol, cilok, & seblak level dewa",
     description:
-      "Surganya jajanan anak muda Jember: pentol bakar, cilok kuah, seblak, dan cireng isi.",
+      "Surganya jajanan anak muda Jember: pentol bakar, cilok kuah, seblak, dan aneka gorengan.",
     categories: ["Jajanan"],
     emoji: "🧆",
-    gradient: "from-violet-500 via-purple-500 to-pink-500",
-    accent: "#7c3aed",
+    gradient: gradientPresets[8],
+    cover: img("stallCook", 1200),
     rating: 4.5,
     reviews: 341,
     prepTime: "5–10 mnt",
     menu: [
-      m("pentol-corner", 1, { name: "Pentol Bakar (10 tusuk)", desc: "Bumbu kecap pedas manis", price: 12000, type: "makanan", emoji: "🍡", popular: true }),
-      m("pentol-corner", 2, { name: "Seblak Komplit", desc: "Kerupuk, makaroni, sosis, telur", price: 17000, type: "makanan", emoji: "🌶️", spicy: true, popular: true }),
-      m("pentol-corner", 3, { name: "Cilok Kuah Kacang", desc: "Cilok kenyal, kuah kacang", price: 10000, type: "makanan", emoji: "🥣" }),
-      m("pentol-corner", 4, { name: "Cireng Isi Ayam", desc: "Isi 5, saus rujak", price: 10000, type: "makanan", emoji: "🥟" }),
-      m("pentol-corner", 5, { name: "Tahu Walik", desc: "Tahu isi aci, crispy", price: 10000, type: "makanan", emoji: "🧈" }),
-      m("pentol-corner", 6, { name: "Es Milo Dino", desc: "Milo dingin + taburan milo", price: 12000, type: "minuman", emoji: "🍫" }),
+      m("pentol-corner", 1, { name: "Pentol Kuah Pedas", desc: "Pentol, kuah kaldu, sambal", longDesc: "Pentol daging khas Jember dalam kuah kaldu pedas, dengan tahu dan sambal kacang.", price: 12000, type: "makanan", emoji: "🍡", image: img("bakso"), popular: true }),
+      m("pentol-corner", 2, { name: "Seblak Mie Komplit", desc: "Kerupuk, mie, sosis, telur", longDesc: "Seblak kencur dengan kerupuk, mie, sosis, bakso, dan telur orak-arik. Level pedas bisa request.", price: 17000, type: "makanan", emoji: "🌶️", image: img("mieGoreng"), spicy: true, popular: true }),
+      m("pentol-corner", 3, { name: "Tahu Crispy Sambal", desc: "Tahu goreng, sambal rawit", price: 10000, type: "makanan", emoji: "🧈", image: img("tofuSambal") }),
+      m("pentol-corner", 4, { name: "Gorengan Mix (6 pcs)", desc: "Tahu isi, tempe, bakwan", price: 10000, type: "makanan", emoji: "🥟", image: img("tofuBamboo") }),
+      m("pentol-corner", 5, { name: "Kentang Goreng Cheese", desc: "Kentang, bubuk keju", price: 13000, type: "makanan", emoji: "🍟", image: img("fries") }),
+      m("pentol-corner", 6, { name: "Es Kopi Milo", desc: "Milo dingin + espresso", price: 12000, type: "minuman", emoji: "🍫", image: img("icedCoffee2") }),
     ],
   },
   {
     slug: "sweet-terrace",
     code: "B5",
     name: "Sweet Terrace",
-    tagline: "Martabak, pancong, & dessert kekinian",
+    tagline: "Martabak, pancake, & dessert kekinian",
     description:
-      "Martabak manis tebal dengan topping melimpah, kue pancong lumer, dan es krim goreng.",
+      "Martabak manis tebal dengan topping melimpah, pancake lumer, dan aneka dessert dingin.",
     categories: ["Dessert", "Jajanan"],
     emoji: "🧇",
-    gradient: "from-rose-400 via-pink-400 to-amber-300",
-    accent: "#e11d48",
+    gradient: gradientPresets[9],
+    cover: img("pancakeStack", 1200),
     rating: 4.7,
     reviews: 296,
     prepTime: "10–15 mnt",
     menu: [
-      m("sweet-terrace", 1, { name: "Martabak Cokelat Keju", desc: "Martabak manis full topping", price: 35000, type: "makanan", emoji: "🥞", popular: true }),
-      m("sweet-terrace", 2, { name: "Martabak Telur Spesial", desc: "3 telur bebek, daging cincang", price: 38000, type: "makanan", emoji: "🥚" }),
-      m("sweet-terrace", 3, { name: "Kue Pancong Lumer", desc: "Isi 6, topping cokelat/matcha", price: 15000, type: "makanan", emoji: "🧇", popular: true }),
-      m("sweet-terrace", 4, { name: "Es Krim Goreng", desc: "Vanila, saus cokelat", price: 14000, type: "makanan", emoji: "🍦" }),
-      m("sweet-terrace", 5, { name: "Thai Tea", desc: "Thai tea original, boba", price: 13000, type: "minuman", emoji: "🧋" }),
+      m("sweet-terrace", 1, { name: "Martabak Cokelat Keju", desc: "Martabak manis full topping", longDesc: "Martabak manis tebal bersarang, olesan mentega wijsman, cokelat meses, dan keju cheddar parut. Satu loyang isi 8 potong.", price: 35000, type: "makanan", emoji: "🥞", image: img("pancakeSugar"), popular: true }),
+      m("sweet-terrace", 2, { name: "Pancake Stack", desc: "Pancake, madu, butter", longDesc: "Tiga lapis pancake fluffy dengan butter dan madu. Cocok dengan kopi.", price: 22000, type: "makanan", emoji: "🥞", image: img("pancakeStack") }),
+      m("sweet-terrace", 3, { name: "Brownies Ice Cream", desc: "Brownies hangat, es krim", price: 20000, type: "makanan", emoji: "🍫", image: img("iceCreamChoco"), popular: true }),
+      m("sweet-terrace", 4, { name: "Mango Bingsu", desc: "Es serut susu, mangga segar", price: 25000, type: "makanan", emoji: "🍧", image: img("mangoIce") }),
+      m("sweet-terrace", 5, { name: "Iced Matcha", desc: "Matcha, susu, es", price: 18000, type: "minuman", emoji: "🍵", image: img("matchaTable") }),
     ],
   },
 ];
-
-export const allCategories: StandCategory[] = [
-  "Nusantara",
-  "Seafood",
-  "Mie & Bakso",
-  "Ayam & Bebek",
-  "Jajanan",
-  "Dessert",
-  "Minuman",
-  "Kopi",
-];
-
-export const categoryEmoji: Record<StandCategory, string> = {
-  Nusantara: "🍛",
-  Seafood: "🦐",
-  "Mie & Bakso": "🍜",
-  "Ayam & Bebek": "🍗",
-  Jajanan: "🧆",
-  Dessert: "🍰",
-  Minuman: "🥤",
-  Kopi: "☕",
-};
-
-export function getStand(slug: string) {
-  return stands.find((s) => s.slug === slug);
-}
-
-const itemIndex = new Map<string, { item: MenuItem; stand: Stand }>();
-for (const stand of stands) {
-  for (const item of stand.menu) itemIndex.set(item.id, { item, stand });
-}
-
-export function findItem(id: string) {
-  return itemIndex.get(id);
-}
-
-export function popularItems(limit = 8) {
-  return stands
-    .flatMap((stand) =>
-      stand.menu.filter((i) => i.popular).map((item) => ({ item, stand })),
-    )
-    .slice(0, limit);
-}
-
-export const totalMenuCount = stands.reduce((n, s) => n + s.menu.length, 0);
-
-export function priceRange(stand: Stand) {
-  const prices = stand.menu.map((i) => i.price);
-  return { min: Math.min(...prices), max: Math.max(...prices) };
-}

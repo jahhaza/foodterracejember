@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Clock, Star, X } from "lucide-react";
-import { getStand, type MenuType } from "@/data/stands";
+import type { MenuType } from "@/data/types";
+import { useStands } from "@/store/catalog";
+import { FoodImage } from "./FoodImage";
 import { useStandModal } from "@/store/standModal";
 import { useCart, resolveCart } from "@/store/cart";
 import { rupiah, cn } from "@/lib/format";
@@ -19,12 +21,13 @@ const tabs: { id: "semua" | MenuType; label: string }[] = [
 /** Pop-up yang muncul ketika stand diklik: nama stand, daftar makanan/minuman & harga. */
 export function StandModal() {
   const { slug, close } = useStandModal();
-  const stand = slug ? getStand(slug) : undefined;
+  const stands = useStands();
+  const stand = slug ? stands.find((s) => s.slug === slug) : undefined;
   const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("semua");
   const lines = useCart((s) => s.lines);
   const setOpen = useCart((s) => s.setOpen);
-  const standLines = lines.filter((l) => l.id.startsWith(`${slug}-`));
-  const { subtotal, count } = resolveCart(standLines);
+  const standLines = lines.filter((l) => stand?.menu.some((i) => i.id === l.id));
+  const { subtotal, count } = resolveCart(standLines, stands);
 
   useEffect(() => setTab("semua"), [slug]);
 
@@ -63,9 +66,9 @@ export function StandModal() {
             className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[2rem] bg-cream-50 shadow-2xl sm:rounded-[2rem]"
           >
             {/* Header stand */}
-            <div className={cn("relative shrink-0 overflow-hidden bg-gradient-to-br px-6 pt-6 pb-7 text-white", stand.gradient)}>
-              <div className="grain absolute inset-0 opacity-70" />
-              <div className="absolute -right-4 -bottom-12 text-[10rem] opacity-20">{stand.emoji}</div>
+            <div className="relative shrink-0 overflow-hidden px-6 pt-16 pb-7 text-white">
+              <FoodImage src={stand.cover} alt={stand.name} emoji="" gradient={stand.gradient} className="absolute inset-0" eager />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/10" />
               <button
                 onClick={close}
                 className="absolute top-4 right-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-black/20 backdrop-blur transition hover:rotate-90 hover:bg-black/40"

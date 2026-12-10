@@ -1,27 +1,32 @@
 import { Hero } from "@/components/home/Hero";
 import { Marquee } from "@/components/home/Marquee";
+import { About, FAQ, Facilities, Gallery, JoinCTA, Stats } from "@/components/home/Profile";
 import {
-  CategoryTiles,
   FeaturedStands,
   FloorPlanSection,
-  HowItWorks,
-  Location,
-  PopularMenu,
-  WhyUs,
-} from "@/components/home/Sections";
+  HoursLocation,
+  Promos,
+  Showcase,
+  WhatsAppFlow,
+} from "@/components/home/CatalogSections";
 
 export default function HomePage() {
   return (
     <>
       <Hero />
       <Marquee />
-      <CategoryTiles />
+      <About />
+      <Stats />
+      <Promos />
+      <Showcase />
       <FeaturedStands />
-      <PopularMenu />
+      <WhatsAppFlow />
+      <Facilities />
       <FloorPlanSection />
-      <HowItWorks />
-      <WhyUs />
-      <Location />
+      <Gallery />
+      <HoursLocation />
+      <FAQ />
+      <JoinCTA />
     </>
   );
 }

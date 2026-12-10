@@ -24,6 +24,7 @@ export type Order = {
   };
   payment: string;
   notes?: string;
+  promo?: string;
   items: OrderItem[];
   subtotal: number;
   deliveryFee: number;

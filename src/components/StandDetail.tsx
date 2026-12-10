@@ -4,14 +4,48 @@ import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Clock, Star, UtensilsCrossed } from "lucide-react";
-import { getStand, priceRange, stands, type MenuType } from "@/data/stands";
+import type { MenuType } from "@/data/types";
+import { priceRange, useCatalog, useStands } from "@/store/catalog";
+import { FoodImage } from "./FoodImage";
 import { rupiah, cn } from "@/lib/format";
 import { MenuItemRow } from "./MenuItemRow";
 import { StandCard } from "./StandCard";
 
 export function StandDetail({ slug }: { slug: string }) {
-  const stand = getStand(slug)!;
+  const stands = useStands();
+  const hydrated = useCatalog((s) => s.hydrated);
+  const stand = stands.find((s) => s.slug === slug);
   const [tab, setTab] = useState<"semua" | MenuType>("semua");
+  if (!stand) {
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-6 pt-32 text-center">
+        {hydrated ? (
+          <>
+            <p className="text-7xl">🏪</p>
+            <h1 className="mt-4 font-display text-4xl font-extrabold">Stand tidak ditemukan</h1>
+            <Link href="/stand" className="mt-6 rounded-full bg-brand-500 px-6 py-3 font-bold text-white">Lihat semua stand</Link>
+          </>
+        ) : (
+          <div className="h-64 w-full animate-pulse rounded-3xl bg-ink-900/5" />
+        )}
+      </div>
+    );
+  }
+  return <StandDetailView stand={stand} stands={stands} tab={tab} setTab={setTab} />;
+}
+
+function StandDetailView({
+  stand,
+  stands,
+  tab,
+  setTab,
+}: {
+  stand: import("@/data/types").Stand;
+  stands: import("@/data/types").Stand[];
+  tab: "semua" | MenuType;
+  setTab: (t: "semua" | MenuType) => void;
+}) {
+  const slug = stand.slug;
   const { min, max } = priceRange(stand);
   const items = stand.menu.filter((i) => tab === "semua" || i.type === tab);
   const others = stands.filter((s) => s.slug !== slug).slice(0, 3);
@@ -24,16 +58,11 @@ export function StandDetail({ slug }: { slug: string }) {
   return (
     <div className="pt-24">
       <section className="mx-auto max-w-7xl px-6">
-        <div className={cn("relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br p-8 text-white sm:p-12", stand.gradient)}>
-          <div className="grain absolute inset-0 opacity-70" />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.5, rotate: -20 }}
-            animate={{ opacity: 0.25, scale: 1, rotate: 0 }}
-            transition={{ type: "spring", stiffness: 60 }}
-            className="absolute -right-10 -bottom-16 text-[16rem] leading-none sm:text-[22rem]"
-          >
-            {stand.emoji}
+        <div className="relative overflow-hidden rounded-[2.5rem] p-8 text-white sm:p-12">
+          <motion.div initial={{ scale: 1.15 }} animate={{ scale: 1 }} transition={{ duration: 1.4 }} className="absolute inset-0">
+            <FoodImage src={stand.cover?.replace(/w=\d+/, "w=1800")} alt={stand.name} emoji="" gradient={stand.gradient} className="absolute inset-0" eager />
           </motion.div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/20" />
           <div className="relative">
             <Link
               href="/stand"

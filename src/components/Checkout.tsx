@@ -21,10 +21,12 @@ import { useOrders, makeOrderId, type Order } from "@/store/orders";
 import { useHydrated } from "@/lib/useHydrated";
 import { openStatus } from "@/lib/hours";
 import { rupiah, cn } from "@/lib/format";
-import { deliveryZones, paymentMethods, site, FREE_DELIVERY_MIN, SERVICE_FEE } from "@/data/site";
-import { popularItems } from "@/data/stands";
+import { paymentMethods } from "@/data/site";
+import { popularIn, useCatalog, useSite, useStands } from "@/store/catalog";
+import { orderMessage, waLink } from "@/lib/whatsapp";
 import { QtyStepper } from "./QtyStepper";
 import { MenuItemRow } from "./MenuItemRow";
+import { FoodImage } from "./FoodImage";
 
 type Form = {
   name: string;
@@ -34,6 +36,7 @@ type Form = {
   zone: string;
   payment: string;
   notes: string;
+  promo: string;
 };
 
 const empty: Form = {
@@ -44,56 +47,26 @@ const empty: Form = {
   zone: "",
   payment: "cod",
   notes: "",
+  promo: "",
 };
-
-function buildWhatsAppMessage(o: Order) {
-  const byStand = new Map<string, typeof o.items>();
-  for (const it of o.items) {
-    const key = `${it.stand} (Kios ${it.standCode})`;
-    byStand.set(key, [...(byStand.get(key) ?? []), it]);
-  }
-  const lines: string[] = [
-    `*PESANAN DELIVERY – ${site.name.toUpperCase()}*`,
-    `No. Pesanan: *${o.id}*`,
-    "",
-  ];
-  for (const [stand, items] of byStand) {
-    lines.push(`🏪 *${stand}*`);
-    for (const it of items) {
-      lines.push(`  • ${it.qty}x ${it.name} — ${rupiah(it.price * it.qty)}`);
-      if (it.note) lines.push(`    _catatan: ${it.note}_`);
-    }
-    lines.push("");
-  }
-  lines.push(
-    `Subtotal: ${rupiah(o.subtotal)}`,
-    `Ongkir (${o.customer.zone}): ${o.deliveryFee === 0 ? "GRATIS" : rupiah(o.deliveryFee)}`,
-    `Biaya layanan: ${rupiah(o.serviceFee)}`,
-    `*TOTAL: ${rupiah(o.total)}*`,
-    "",
-    `👤 ${o.customer.name}`,
-    `📞 ${o.customer.phone}`,
-    `📍 ${o.customer.address}`,
-  );
-  if (o.customer.landmark) lines.push(`🧭 Patokan: ${o.customer.landmark}`);
-  lines.push(`💳 Pembayaran: ${o.payment}`);
-  if (o.notes) lines.push(`📝 Catatan: ${o.notes}`);
-  return lines.join("\n");
-}
 
 export function Checkout() {
   const hydrated = useHydrated();
   const router = useRouter();
   const { lines, setQty, setNote, remove, clear } = useCart();
   const addOrder = useOrders((s) => s.addOrder);
-  const { groups, subtotal, count, resolved } = resolveCart(lines);
+  const stands = useStands();
+  const site = useSite();
+  const promos = useCatalog((s) => s.promos);
+  const { zones: deliveryZones, freeDeliveryMin: FREE_DELIVERY_MIN, serviceFee: SERVICE_FEE } = site;
+  const { groups, subtotal, count, resolved } = resolveCart(lines, stands);
   const [form, setForm] = useState<Form>(empty);
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const [noteOpen, setNoteOpen] = useState<string | null>(null);
   const [status, setStatus] = useState<ReturnType<typeof openStatus> | null>(null);
 
   useEffect(() => {
-    setStatus(openStatus());
+    setStatus(openStatus(useCatalog.getState().site.schedule));
     const saved = localStorage.getItem("ftm-customer");
     if (saved) {
       try {
@@ -141,6 +114,7 @@ export function Checkout() {
       },
       payment: pay.name,
       notes: form.notes.trim() || undefined,
+      promo: form.promo.trim().toUpperCase() || undefined,
       items: resolved.map((r) => ({
         id: r.id,
         name: r.item.name,
@@ -161,7 +135,7 @@ export function Checkout() {
       JSON.stringify({ name: form.name, phone: form.phone, address: form.address, landmark: form.landmark, zone: form.zone }),
     );
     addOrder(order);
-    window.open(`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(buildWhatsAppMessage(order))}`, "_blank");
+    window.open(waLink(site.whatsapp, orderMessage(order, site)), "_blank");
     clear();
     router.push(`/pesanan?id=${order.id}&baru=1`);
   };
@@ -194,7 +168,7 @@ export function Checkout() {
         </div>
         <h3 className="mt-14 mb-6 font-display text-2xl font-bold">Langsung tambah yang terlaris 🔥</h3>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {popularItems(8).map(({ item, stand }) => (
+          {popularIn(stands, 8).map(({ item, stand }) => (
             <MenuItemRow key={item.id} item={item} stand={stand} variant="card" />
           ))}
         </div>
@@ -241,7 +215,7 @@ export function Checkout() {
                       {group.map((line) => (
                         <motion.li key={line.id} layout exit={{ opacity: 0, height: 0 }} className="py-4">
                           <div className="flex flex-wrap items-center gap-3">
-                            <span className="text-3xl">{line.item.emoji}</span>
+                            <FoodImage src={line.item.image} alt={line.item.name} emoji={line.item.emoji} gradient={line.stand.gradient} emojiSize="text-2xl" className="h-14 w-14 shrink-0 rounded-2xl" />
                             <div className="min-w-0 flex-1">
                               <p className="font-bold">{line.item.name}</p>
                               <p className="text-sm text-ink-500">{rupiah(line.item.price)} / porsi</p>
@@ -356,6 +330,21 @@ export function Checkout() {
               );
             })}
           </div>
+          <Field label="Kode promo (opsional)" className="mt-5">
+            <input
+              value={form.promo}
+              onChange={(e) => set("promo", e.target.value.toUpperCase())}
+              placeholder="mis. TERASKENYANG"
+              className={cn(inputCls(), "font-mono tracking-widest uppercase")}
+            />
+            {form.promo && (
+              <span className={cn("mt-1 block text-xs font-semibold", promos.some((p) => p.active && p.code === form.promo.trim()) ? "text-leaf-600" : "text-ink-500")}>
+                {promos.some((p) => p.active && p.code === form.promo.trim())
+                  ? "✓ Kode valid. Potongan dihitung admin saat konfirmasi."
+                  : "Kode akan dicek oleh admin."}
+              </span>
+            )}
+          </Field>
           <Field label="Catatan untuk kurir / admin (opsional)" className="mt-5">
             <textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={2} placeholder="mis. tolong telepon kalau sudah sampai" className={inputCls()} />
           </Field>

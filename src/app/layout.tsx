@@ -6,7 +6,9 @@ import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { StandModal } from "@/components/StandModal";
 import { Toaster } from "@/components/Toaster";
-import { site } from "@/data/site";
+import { seedSite as site } from "@/data/site";
+import { ProductModal } from "@/components/ProductModal";
+import { CatalogHydrator } from "@/components/CatalogHydrator";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -56,7 +58,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Footer />
         <CartDrawer />
         <StandModal />
+        <ProductModal />
         <Toaster />
+        <CatalogHydrator />
       </body>
     </html>
   );
